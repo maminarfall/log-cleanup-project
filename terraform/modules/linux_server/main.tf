@@ -4,11 +4,22 @@ variable "key_name" { type = string }
 variable "my_ip" { type = string }
 variable "instance_type" { default = "t3.micro" }
 
-# TODO: security group that allows SSH (port 22) only from var.my_ip
 resource "aws_security_group" "this" {
   name = "${var.name}-sg"
-  # TODO: ingress for port 22 from var.my_ip
-  # TODO: egress to anywhere
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = [var.my_ip]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
 }
 
 resource "aws_instance" "this" {
