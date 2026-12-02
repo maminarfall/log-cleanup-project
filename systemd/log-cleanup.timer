@@ -1,0 +1,15 @@
+[Unit]
+Description=Run log cleanup every night at 2 AM
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+
+# Install on a server:
+#   sudo cp log-cleanup.service log-cleanup.timer /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now log-cleanup.timer
+#   systemctl list-timers | grep log-cleanup

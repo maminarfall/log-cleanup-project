@@ -1,0 +1,6 @@
+[Unit]
+Description=Clean up old log files
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/log_cleanup.sh
