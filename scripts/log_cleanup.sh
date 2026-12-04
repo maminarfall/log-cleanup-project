@@ -62,8 +62,10 @@ compress_old_logs() {
 # ---- Step B: delete .gz logs older than DELETE_AFTER_DAYS ----
 delete_old_archives() {
   local dir="$1"
-  # TODO: find *.gz older than $DELETE_AFTER_DAYS days, then: run rm -f "$file"
-  :
+  find "$dir" -type f -name "*.gz" -mtime +"$DELETE_AFTER_DAYS" -print0 |
+    while IFS= read -r -d '' file; do
+      run rm -f "$file"
+    done
 }
 
 # ---- Step C: empty active logs bigger than MAX_SIZE_MB ----
