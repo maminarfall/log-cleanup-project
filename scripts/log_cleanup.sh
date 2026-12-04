@@ -43,14 +43,20 @@ run() {
 
 # ---- Safety check ----
 # TODO: refuse to run if a LOG_DIRS entry is empty, "/" or does not exist
+for dir in $LOG_DIRS; do
+  if [[ -z "$dir" || "$dir" == "/" || ! -d "$dir" ]]; then
+    echo "ERROR: unsafe or missing log dir: '$dir'" >&2
+    exit 1
+  fi
+done
 
 # ---- Step A: compress logs older than COMPRESS_AFTER_DAYS ----
 compress_old_logs() {
   local dir="$1"
-  # TODO: use find to list *.log files older than $COMPRESS_AFTER_DAYS days
-  #       that are not already .gz, then: run gzip "$file"
-  # Hint: find "$dir" -type f -name "*.log" -mtime +"$COMPRESS_AFTER_DAYS"
-  :
+  find "$dir" -type f -name "*.log" -mtime +"$COMPRESS_AFTER_DAYS" -print0 |
+    while IFS= read -r -d '' file; do
+      run gzip "$file"
+    done
 }
 
 # ---- Step B: delete .gz logs older than DELETE_AFTER_DAYS ----
